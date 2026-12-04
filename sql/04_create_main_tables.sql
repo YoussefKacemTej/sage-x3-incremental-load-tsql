@@ -1,7 +1,8 @@
 /* =============================================================
    04 - Main (target) tables
    -------------------------------------------------------------
-   Same columns as the source + ETL_LOADDAT (when the row was loaded).
+   Same columns as the source + ETL_LOADDAT: when the row was last
+   inserted or changed by the load (unchanged rows keep their date).
    ============================================================= */
 
 -- USE [DWH];

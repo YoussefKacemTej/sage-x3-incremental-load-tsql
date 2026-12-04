@@ -1,17 +1,29 @@
 /* =============================================================
    03 - Staging tables
    -------------------------------------------------------------
-   Same structure as the source. Heaps (no PK) for fast bulk load;
-   they are truncated at the start of every run.
+   stg.INVOICE_KEYS : the invoice numbers touched since the last run
+                      (header, any line or V row created/updated)
+   stg.SINVOICE*    : the COMPLETE invoice (header + ALL its lines +
+                      V row) for every key, not only the changed rows
+
+   Primary keys guarantee one source row per target row, which
+   MERGE requires (a duplicate would make it fail).
+   All tables are truncated at the start of every run.
    ============================================================= */
 
 -- USE [DWH];
 GO
 
+DROP TABLE IF EXISTS stg.INVOICE_KEYS;
 DROP TABLE IF EXISTS stg.SINVOICE;
 DROP TABLE IF EXISTS stg.SINVOICED;
 DROP TABLE IF EXISTS stg.SINVOICEV;
 GO
+
+CREATE TABLE stg.INVOICE_KEYS (
+    NUM_0        NVARCHAR(20)   NOT NULL,
+    CONSTRAINT PK_stg_INVOICE_KEYS PRIMARY KEY (NUM_0)
+);
 
 CREATE TABLE stg.SINVOICE (
     NUM_0        NVARCHAR(20)   NOT NULL,
@@ -24,7 +36,8 @@ CREATE TABLE stg.SINVOICE (
     AMTNOT_0     DECIMAL(28,8)  NOT NULL,
     AMTATI_0     DECIMAL(28,8)  NOT NULL,
     CREDATTIM_0  DATETIME       NOT NULL,
-    UPDDATTIM_0  DATETIME       NOT NULL
+    UPDDATTIM_0  DATETIME       NOT NULL,
+    CONSTRAINT PK_stg_SINVOICE PRIMARY KEY (NUM_0)
 );
 
 CREATE TABLE stg.SINVOICED (
@@ -35,7 +48,8 @@ CREATE TABLE stg.SINVOICED (
     NETPRI_0     DECIMAL(28,8)  NOT NULL,
     AMTNOTLIN_0  DECIMAL(28,8)  NOT NULL,
     CREDATTIM_0  DATETIME       NOT NULL,
-    UPDDATTIM_0  DATETIME       NOT NULL
+    UPDDATTIM_0  DATETIME       NOT NULL,
+    CONSTRAINT PK_stg_SINVOICED PRIMARY KEY (NUM_0, SIDLIN_0)
 );
 
 CREATE TABLE stg.SINVOICEV (
@@ -44,6 +58,7 @@ CREATE TABLE stg.SINVOICEV (
     BPCORD_0     NVARCHAR(15)   NOT NULL,
     SOHNUM_0     NVARCHAR(20)   NULL,
     CREDATTIM_0  DATETIME       NOT NULL,
-    UPDDATTIM_0  DATETIME       NOT NULL
+    UPDDATTIM_0  DATETIME       NOT NULL,
+    CONSTRAINT PK_stg_SINVOICEV PRIMARY KEY (NUM_0)
 );
 GO

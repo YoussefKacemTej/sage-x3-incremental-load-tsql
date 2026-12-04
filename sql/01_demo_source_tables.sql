@@ -50,26 +50,35 @@ CREATE TABLE x3demo.SINVOICEV (
 GO
 
 /* ---------- Sample data ----------
-   INV001 : old, never touched          -> NOT loaded (outside window)
-   INV002 : created 5 days ago           -> loaded
-   INV003 : created long ago, updated 2 days ago -> loaded              */
+   INV001 : old, never touched
+   INV002 : created 5 days ago, 2 lines
+   INV003 : created long ago, header updated 2 days ago
+   INV004 : created long ago, 3 old lines. Script 99 edits line 2000,
+            removes line 3000 and adds line 4000 WITHOUT touching the
+            header: line 1000 must survive untouched.               */
 DECLARE @old DATETIME = DATEADD(DAY, -120, GETDATE());
+DECLARE @d90 DATETIME = DATEADD(DAY, -90,  GETDATE());
 DECLARE @d5  DATETIME = DATEADD(DAY, -5,   GETDATE());
 DECLARE @d2  DATETIME = DATEADD(DAY, -2,   GETDATE());
 
 INSERT INTO x3demo.SINVOICE VALUES
  ('INV001','FAC','CPY01','FCY01','CUST001',CAST(@old AS DATE),'EUR',1000,1190,@old,@old),
  ('INV002','FAC','CPY01','FCY01','CUST002',CAST(@d5  AS DATE),'EUR', 500, 595,@d5 ,@d5 ),
- ('INV003','FAC','CPY01','FCY02','CUST003',CAST(@old AS DATE),'EUR', 200, 238,@old,@d2 );
+ ('INV003','FAC','CPY01','FCY02','CUST003',CAST(@old AS DATE),'EUR', 200, 238,@old,@d2 ),
+ ('INV004','FAC','CPY01','FCY01','CUST004',CAST(@d90 AS DATE),'EUR', 600, 714,@d90,@d90);
 
 INSERT INTO x3demo.SINVOICED VALUES
  ('INV001',1000,'ITEM-A',10,100,1000,@old,@old),
  ('INV002',1000,'ITEM-B', 5, 60, 300,@d5 ,@d5 ),
  ('INV002',2000,'ITEM-C', 2,100, 200,@d5 ,@d5 ),
- ('INV003',1000,'ITEM-A', 2,100, 200,@old,@d2 );
+ ('INV003',1000,'ITEM-A', 2,100, 200,@old,@d2 ),
+ ('INV004',1000,'ITEM-A', 1,100, 100,@d90,@d90),
+ ('INV004',2000,'ITEM-B', 5, 60, 300,@d90,@d90),
+ ('INV004',3000,'ITEM-C', 2,100, 200,@d90,@d90);
 
 INSERT INTO x3demo.SINVOICEV VALUES
  ('INV001',1,'CUST001','SO001',@old,@old),
  ('INV002',1,'CUST002','SO002',@d5 ,@d5 ),
- ('INV003',1,'CUST003',NULL   ,@old,@d2 );
+ ('INV003',1,'CUST003',NULL   ,@old,@d2 ),
+ ('INV004',1,'CUST004','SO004',@d90,@d90);
 GO
